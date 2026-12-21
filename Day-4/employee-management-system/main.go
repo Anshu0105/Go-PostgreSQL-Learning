@@ -2,13 +2,14 @@ package main
 
 import (
 	"employee-management-system/config"
+	"employee-management-system/models"
 	"fmt"
 	"log"
+	"strconv"
 
-	"employee-management-system/models"
+	"database/sql"
 
 	"github.com/gofiber/fiber/v2"
-	"database/sql"
 )
 
 func main() {
@@ -81,7 +82,7 @@ func main() {
 		return c.JSON(employees)
 	})
 
-	app.Get("/employees/:id", func (c *fiber.Ctx) error {
+	app.Get("/employees/:id", func(c *fiber.Ctx) error {
 		id := c.Params("id")
 
 		var employee models.Employee
@@ -116,18 +117,23 @@ func main() {
 			return c.Status(400).SendString("Invalid JSON")
 		}
 
+		employee.ID, err = strconv.Atoi(id)
+		if err != nil {
+			return c.Status(400).SendString("Invalid Employee ID")
+		}
+
 		query := `UPDATE employees 
 				SET name=$1, email= $2, salary=$3, department=$4, updated_at=CURRENT_TIMESTAMP 
 				WHERE id=$5`
 
 		result, err := db.Exec(query,
-					employee.Name,
-					employee.Email,
-					employee.Salary,
-					employee.Department,
-					id,
-					)
-		
+			employee.Name,
+			employee.Email,
+			employee.Salary,
+			employee.Department,
+			id,
+		)
+
 		if err != nil {
 			return c.Status(500).SendString("Failed to update employee")
 		}
@@ -158,7 +164,7 @@ func main() {
 		if err != nil {
 			return c.Status(500).SendString("Failed to check deletion result")
 		}
-		
+
 		if rowsAffected == 0 {
 			return c.Status(404).SendString("Employee not found")
 		}
