@@ -1,0 +1,7 @@
+# Environment files containing local credentials
+.env
+.env.*
+!.env.example
+
+# macOS metadata
+.DS_Store
